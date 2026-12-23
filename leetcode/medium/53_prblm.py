@@ -40,3 +40,8 @@ class Solution:
 
         # Start with the entire string.
         return dfs(0, len(s) - 1)
+    
+# Example usage
+obj = Solution()
+s = "bbbab"
+print(obj.longestPalindromeSubseq(s)) 
