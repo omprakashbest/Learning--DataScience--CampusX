@@ -665,6 +665,72 @@ WHERE user_id NOT IN (SELECT DISTINCT(user_id) FROM orders);
 
 
 
+-- WINDOW FUNCITON -- 
+
+-- Example: 
+SELECT *, AVG(marks)
+OVER(PARTITION BY branch)
+FROM marks;
+
+-- OVER() clause 
+-- Q: Find all the students who have marks higher than the avg marks of their respective branch ?
+SELECT * FROM (SELECT *, 
+AVG(marks) OVER(PARTITION BY branch) as branch_avg
+FROM marks) t 
+WHERE t.marks > t.branch_avg;
+
+
+-- RANK()/DENSE_RANK()/ROW_NUMBER()
+
+-- Example : RANK()
+SELECT *, 
+RANK() OVER(PARTITION BY branch ORDER BY marks DESC)
+FROM marks;
+
+-- Example : DENSE_RANK()
+SELECT *, 
+DENSE_RANK() OVER(PARTITION BY branch ORDER BY marks DESC)
+FROM marks;
+
+-- Example : ROW_NUMBER()
+SELECT *, 
+ROW_NUMBER() OVER(PARTITION by branch )
+FROM marks; 
+
+-- Q: find top 2 most paying customers of each month ?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
