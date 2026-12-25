@@ -681,7 +681,6 @@ WHERE t.marks > t.branch_avg;
 
 
 -- RANK()/DENSE_RANK()/ROW_NUMBER()
-
 -- Example : RANK()
 SELECT *, 
 RANK() OVER(PARTITION BY branch ORDER BY marks DESC)
@@ -697,27 +696,68 @@ SELECT *,
 ROW_NUMBER() OVER(PARTITION by branch )
 FROM marks; 
 
--- Q: find top 2 most paying customers of each month ?
+-- Q: find top 2 most paying customers of each month ? -- RANK()
+SELECT * FROM (SELECT MONTHNAME(date) as month, user_id, SUM(amount) as total_amount,
+    RANK() OVER(PARTITION BY MONTHNAME(date) ORDER BY SUM(amount) DESC) as month_rank
+    FROM orders
+    GROUP BY user_id, month
+    ORDER BY month) t
+    WHERE t.month_rank < 3;
 
 
+-- FIRST_VALUE/ LAST_VALUE/ NTH_VALUE
+-- Example: FIRST_VALUE()
+SELECT *, 
+FIRST_VALUE(name) OVER(ORDER BY marks DESC)
+FROM marks;
+
+-- LAST_VALUE
+SELECT *, 
+LAST_VALUE(marks) OVER(ORDER BY marks DESC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
+FROM marks;
+
+-- NTH_VALUE
+SELECT *, 
+NTH_VALUE(name, 2) OVER(ORDER BY marks DESC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
+FROM marks;
+
+-- Q: Find the branch toppers (branch name , marks) ?
+SELECT name, branch, marks FROM (SELECT *,
+    FIRST_VALUE(name) OVER(PARTITION BY branch ORDER BY marks DESC) as topper_name ,
+    FIRST_VALUE(marks) OVER(PARTITION BY branch ORDER BY marks DESC) as topper_marks
+    FROM marks) t
+    WHERE t.name = t.topper_name AND t.marks = t.topper_marks;
 
 
+-- LEAD & LAG -- 
+
+-- LAG
+SELECT *,
+LAG(marks) OVER(PARTITION BY branch ORDER BY student_id),
+LEAD(marks) OVER(PARTITION BY branch ORDER BY student_id)
+FROM marks; 
+
+-- LEAD
+SELECT *,
+LEAD(marks) OVER(PARTITION BY branch ORDER BY student_id)
+FROM marks;
 
 
+-- Q: Find the MoM revenue growth of orders ?
+SELECT MONTHNAME(date), SUM(amount),
+((SUM(amount) - LAG(SUM(amount)) OVER(ORDER BY MONTHNAME(date) DESC))/ LAG(SUM(amount)) OVER(ORDER BY MONTHNAME(date) DESC))*100
+FROM orders
+GROUP BY MONTHNAME(date)
+ORDER BY MONTHNAME(date) DESC;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+-- Ranking Window Function -- Example 
+SELECT * FROM (SELECT BattingTeam, batter, SUM(batsman_run),
+DENSE_RANK() OVER(PARTITION BY BattingTeam ORDER BY SUM(batsman_run) DESC) as Team_Ranked
+FROM ipl
+GROUP BY BattingTeam, batter) team
+WHERE team.Team_Ranked < 6
+ORDER BY team.BattingTeam, team.Team_Ranked ;
 
 
 
