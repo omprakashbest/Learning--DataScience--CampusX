@@ -757,7 +757,58 @@ DENSE_RANK() OVER(PARTITION BY BattingTeam ORDER BY SUM(batsman_run) DESC) as Te
 FROM ipl
 GROUP BY BattingTeam, batter) team
 WHERE team.Team_Ranked < 6
-ORDER BY team.BattingTeam, team.Team_Ranked ;
+ORDER BY team.BattingTeam, team.Team_Ranked;
+
+
+-- Cumulative Sum
+SELECT * FROM (SELECT CONCAT("Match-", CAST(ROW_NUMBER() OVER(ORDER BY ID) AS CHAR)) as match_no,
+SUM(batsman_run) as runs_scored,
+SUM(SUM(batsman_run)) OVER(ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as Cumulative_Sum
+FROM ipl
+WHERE batter = 'V Kohli'
+GROUP BY ID) t
+where match_no = 'Match-50' or match_no = 'Match-100' or match_no = 'Match-150';
+
+
+-- Cumulative Average 
+SELECT * FROM (SELECT CONCAT("Match-", CAST(ROW_NUMBER() OVER(ORDER BY ID) AS CHAR)) as match_no,
+SUM(batsman_run) as runs_scored,
+SUM(SUM(batsman_run)) OVER(ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as Cumulative_Sum,
+AVG(SUM(batsman_run)) OVER(ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as Cumulative_Average
+FROM ipl
+WHERE batter = 'V Kohli'
+GROUP BY ID) t;
+
+
+-- Running Average -- 
+SELECT * FROM (SELECT CONCAT("Match-", CAST(ROW_NUMBER() OVER(ORDER BY ID) AS CHAR)) as match_no,
+SUM(batsman_run) as runs_scored,
+SUM(SUM(batsman_run)) OVER(ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as Cumulative_Sum,
+AVG(SUM(batsman_run)) OVER(ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) as Cumulative_Average,
+AVG(SUM(batsman_run)) OVER(ROWS BETWEEN 9 PRECEDING AND CURRENT ROW) as Running_Average
+FROM ipl
+WHERE batter = 'V Kohli'
+GROUP BY ID) t;
+
+
+-- Percen of total -- 
+SELECT f_name,
+(total_value / SUM(total_value) OVER())*100 as precent_of_total
+FROM (SELECT f_id, SUM(amount) as total_value FROM orders t1
+JOIN order_details t2
+ON t1.order_id = t2.order_id 
+WHERE r_id = 1
+GROUP BY f_id) t
+JOIN food t3
+ON t.f_id = t3.f_id
+ORDER BY (total_value / SUM(total_value) OVER())*100 DESC;
+
+
+-- Percent Change -- 
+
+
+
+
 
 
 
