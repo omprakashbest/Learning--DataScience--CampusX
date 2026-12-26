@@ -39,8 +39,3 @@ class Solution:
 obj = Solution()
 matrix = [[1, 0, 0], [0, 0, 1], [1, 0, 0]]
 print(obj.numSpecial(matrix))
-        
-    
-obj = Solution()
-matrix = [[1,0,0],[0,0,1],[1,0,0]]
-print(obj.numSpecial(matrix))
