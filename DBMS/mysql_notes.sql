@@ -805,6 +805,116 @@ ORDER BY (total_value / SUM(total_value) OVER())*100 DESC;
 
 
 -- Percent Change -- 
+-- percent change = (new value - old value)/(old value)* 100
+
+
+
+-- Percentiles & Quantiles 
+-- Q1: Find the median marks of all the students ?
+
+-- SELECT PERCENTILE_DISC(0.5)
+--     WITHIN GROUP (ORDER BY marks)
+--     OVER () AS median_marks
+-- FROM marks;  -- not working in MySQL / Works in sql SERVER .
+
+
+-- Q2: Find branch wise median of student marks ?
+-- SELECT PERCENTILE_DISC(0.5)
+--     WITHIN GROUP (ORDER BY marks)
+--     OVER (PARTITION BY branch) AS median_marks
+-- FROM marks;  -- not working in MySQL / Works in sql SERVER .
+
+
+-- Outliers removing 
+
+-- SELECT * FROM (SELECT *,
+-- PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY marks) OVER() as Q1
+-- PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY marks) OVER() as Q3
+-- FROM marks) t 
+-- WHERE t.marks > t.Q1 - (1.5*(t.Q3 - t.Q1)) AND t.marks < t.Q1 - (1.5*(t.Q3 - t.Q1))
+-- ORDER BY t.student_id;
+
+
+-- Segmentation 
+-- Example: 
+SELECT *,
+NTILE(3) OVER(ORDER BY marks) as buckets
+FROM marks;
+
+-- Example :
+SELECT brand_name, model, price ,
+CASE 
+    WHEN bucket = 1 THEN 'budget'
+    WHEN bucket = 2 THEN 'mid_range'
+    WHEN bucket = 3 THEN 'premium'
+END as phones_type
+FROM (SELECT brand_name, model, price,
+NTILE(3) OVER(PARTITION BY brand_name ORDER BY price) as bucket
+FROM smartphones) t;
+
+
+-- Cumulative Distributions
+
+SELECT * FROM (SELECT *,
+CUME_DIST() OVER(ORDER BY marks) as percentile_score
+FROM marks) t
+WHERE t.percentile_score > 0.90
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
